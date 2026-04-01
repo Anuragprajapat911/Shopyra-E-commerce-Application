@@ -26,6 +26,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             "LOWER(p.description) LIKE LOWER(CONCAT('%', :q, '%')))")
     Page<Product> searchProducts(@Param("q") String query, Pageable pageable);
 
+    @Query(value = "select count(*) from order_items where product_id = :productId", nativeQuery = true)
+    Long countOrderItemsByProductId(@Param("productId") Long productId);
 
 
 }

@@ -3,10 +3,12 @@ package com.fun.Shopyra.Service;
 
 import com.fun.Shopyra.DTO.CategoryDto;
 import com.fun.Shopyra.DTO.ProductDto;
+import com.fun.Shopyra.Exception.BadRequestException;
 import com.fun.Shopyra.Exception.DuplicateResourceException;
 import com.fun.Shopyra.Exception.ResourceNotFoundException;
 import com.fun.Shopyra.Models.Category;
 import com.fun.Shopyra.Models.Product;
+import com.fun.Shopyra.Repository.CartRepository;
 import com.fun.Shopyra.Repository.CategoryRepository;
 import com.fun.Shopyra.Repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final CartRepository cartRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductDto.ProductResponse> getAllProducts(Pageable pageable) {
@@ -113,6 +116,13 @@ public class ProductService {
         if (!productRepository.existsById(id)) {
             throw new ResourceNotFoundException("Product", id);
         }
+        Long orderItemCount = productRepository.countOrderItemsByProductId(id);
+        if (orderItemCount != null && orderItemCount > 0) {
+            throw new BadRequestException(
+                    "Cannot hard delete product because it is used in past orders. Use soft delete instead.");
+        }
+        // Remove dependent cart rows first to satisfy FK constraints.
+        cartRepository.deleteCartItemsByProductId(id);
         productRepository.deleteById(id);
     }
 
