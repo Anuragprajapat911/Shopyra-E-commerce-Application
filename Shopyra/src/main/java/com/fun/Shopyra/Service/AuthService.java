@@ -32,6 +32,9 @@ public class AuthService {
     @Value("${app.auth.password-reset-expiry-minutes:60}")
     private long passwordResetExpiryMinutes;
 
+    @Value("${app.auth.return-reset-token-in-response:true}")
+    private boolean returnResetTokenInResponse;
+
     public AuthDto.AuthResponse register(AuthDto.RegisterRequest request) {
         User user = userService.registerUser(request);
         String accessToken = jwtUtil.generateToken(user);
@@ -63,14 +66,20 @@ public class AuthService {
     }
 
     @Transactional
-    public void forgotPassword(AuthDto.ForgotPasswordRequest request) {
+    public AuthDto.ForgotPasswordResponse forgotPassword(AuthDto.ForgotPasswordRequest request) {
+        final String[] generatedToken = {null};
+
         userRepository.findByEmail(request.getEmail()).ifPresent(user -> {
             String resetToken = UUID.randomUUID().toString();
             user.setPasswordResetToken(resetToken);
             user.setPasswordResetExpiresAt(LocalDateTime.now().plusMinutes(passwordResetExpiryMinutes));
             userRepository.save(user);
             emailService.sendPasswordResetEmail(user, resetToken);
+            generatedToken[0] = resetToken;
         });
+
+        String tokenForResponse = returnResetTokenInResponse ? generatedToken[0] : null;
+        return new AuthDto.ForgotPasswordResponse(tokenForResponse, tokenForResponse != null);
     }
 
     @Transactional

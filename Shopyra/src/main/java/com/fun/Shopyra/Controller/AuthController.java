@@ -40,11 +40,16 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+    public ResponseEntity<ApiResponse<AuthDto.ForgotPasswordResponse>> forgotPassword(
             @Valid @RequestBody AuthDto.ForgotPasswordRequest request) {
-        authService.forgotPassword(request);
-        return ResponseEntity.ok(
-                ApiResponse.success("If the email exists, a reset link has been sent", null));
+        AuthDto.ForgotPasswordResponse response = authService.forgotPassword(request);
+
+        String message = "If the email exists, a reset token has been sent";
+        if (response != null && response.isTokenSentInResponse()) {
+            message = "If the email exists, a reset token has been generated";
+        }
+
+        return ResponseEntity.ok(ApiResponse.success(message, response));
     }
 
     @PostMapping("/reset-password")

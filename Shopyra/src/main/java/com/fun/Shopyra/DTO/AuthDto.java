@@ -61,7 +61,16 @@ public class AuthDto {
         @NotBlank(message = "Email is required")
         private String email;
     }
+    @Data
+    public static class ForgotPasswordResponse {
+        private String token;
+        private boolean tokenSentInResponse;
 
+        public ForgotPasswordResponse(String token, boolean tokenSentInResponse) {
+            this.token = token;
+            this.tokenSentInResponse = tokenSentInResponse;
+        }
+    }
     @Data
     public static class ResetPasswordRequest {
         @NotBlank(message = "Reset token is required")
@@ -72,3 +81,4 @@ public class AuthDto {
         private String newPassword;
     }
 }
+

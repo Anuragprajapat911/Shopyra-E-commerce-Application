@@ -1,6 +1,5 @@
 package com.fun.Shopyra.Security;
 
-
 import com.fun.Shopyra.Models.Order;
 import com.fun.Shopyra.Models.User;
 import jakarta.annotation.PostConstruct;
@@ -8,8 +7,8 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.mail.MailException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -79,8 +78,7 @@ public class EmailService {
     @Async
     public void sendPasswordResetEmail(User user, String resetToken) {
         String subject = "Reset Your Password";
-        String resetLink = frontendUrl + "/reset-password?token=" + resetToken;
-        String body = buildPasswordResetHtml(user, resetLink);
+        String body = buildPasswordResetHtml(user, resetToken);
         sendHtmlEmail(user.getEmail(), subject, body);
     }
 
@@ -137,7 +135,7 @@ public class EmailService {
                 <tr>
                   <td style="padding: 8px; border-bottom: 1px solid #eee;">%s</td>
                   <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">%d</td>
-                  <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₹%.2f</td>
+                  <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">INR %.2f</td>
                 </tr>
                 """.formatted(item.getProduct().getName(), item.getQuantity(), item.getPrice().doubleValue()))
         );
@@ -160,7 +158,7 @@ public class EmailService {
                   <tfoot>
                     <tr>
                       <td colspan="2" style="padding: 10px; font-weight: bold; text-align: right;">Total:</td>
-                      <td style="padding: 10px; font-weight: bold; text-align: right;">₹%.2f</td>
+                      <td style="padding: 10px; font-weight: bold; text-align: right;">INR %.2f</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -176,11 +174,11 @@ public class EmailService {
         return """
             <html><body style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">
               <div style="background: #10B981; padding: 20px; border-radius: 8px 8px 0 0;">
-                <h1 style="color: white; margin: 0;">✓ Payment Successful</h1>
+                <h1 style="color: white; margin: 0;">Payment Successful</h1>
               </div>
               <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 8px 8px;">
                 <p>Hi <strong>%s</strong>,</p>
-                <p>Your payment of <strong>₹%.2f</strong> for order <strong>#%s</strong> was successful!</p>
+                <p>Your payment of <strong>INR %.2f</strong> for order <strong>#%s</strong> was successful!</p>
                 <p>Your order is now being processed and will be shipped soon.</p>
                 <p style="margin-top: 30px; color: #666;">The YourApp Team</p>
               </div>
@@ -203,7 +201,7 @@ public class EmailService {
             """.formatted(user.getName(), order.getOrderNumber(), order.getStatus());
     }
 
-    private String buildPasswordResetHtml(User user, String resetLink) {
+    private String buildPasswordResetHtml(User user, String resetToken) {
         return """
             <html><body style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">
               <div style="background: #EF4444; padding: 20px; border-radius: 8px 8px 0 0;">
@@ -211,16 +209,15 @@ public class EmailService {
               </div>
               <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 8px 8px;">
                 <p>Hi <strong>%s</strong>,</p>
-                <p>Click the button below to reset your password. This link expires in 1 hour.</p>
-                <a href="%s" style="background: #EF4444; color: white; padding: 12px 24px;
-                   text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 16px;">
-                  Reset Password
-                </a>
+                <p>Use this reset token to set your new password. This token expires in 1 hour.</p>
+                <div style="margin: 16px 0; font-size: 18px; font-weight: bold; letter-spacing: 1px; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px;">
+                  %s
+                </div>
                 <p style="margin-top: 20px; color: #888; font-size: 12px;">
-                  If you didn't request this, please ignore this email.
+                  If you did not request this, please ignore this email.
                 </p>
               </div>
             </body></html>
-            """.formatted(user.getName(), resetLink);
+            """.formatted(user.getName(), resetToken);
     }
 }
