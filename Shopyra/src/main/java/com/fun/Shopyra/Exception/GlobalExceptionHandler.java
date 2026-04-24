@@ -2,7 +2,6 @@ package com.fun.Shopyra.Exception;
 
 
 import com.fun.Shopyra.DTO.ApiResponse;
-import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;

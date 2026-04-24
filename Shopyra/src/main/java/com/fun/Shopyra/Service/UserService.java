@@ -124,4 +124,20 @@ public class UserService implements UserDetailsService {
     public UserDto.UserResponse toDto(User user) {
         return modelMapper.map(user, UserDto.UserResponse.class);
     }
+
+    public User resetPassword(String email) {
+        User user = getUserByEmail(email);
+        String tempPassword = generateTempPassword();
+        user.setPassword(passwordEncoder.encode(tempPassword));
+        User saved = userRepository.save(user);
+        emailService.sendPasswordResetEmail(saved, tempPassword);
+        return saved;
+    }
+
+    private String generateTempPassword() {
+
+        // Simple temp password generator - in production, use a more secure approach
+        return "TempPass" + System.currentTimeMillis() % 10000;
+    }
+
 }
