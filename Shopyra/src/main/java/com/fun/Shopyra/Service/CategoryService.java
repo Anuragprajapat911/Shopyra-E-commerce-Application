@@ -21,11 +21,13 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final ModelMapper modelMapper;
 
+    @Transactional(readOnly = true)
     public List<CategoryDto.CategoryResponse> getAllCategories() {
         return categoryRepository.findByParentIsNull()
                 .stream().map(this::toDto).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public CategoryDto.CategoryResponse getCategoryById(Long id) {
         return toDto(findById(id));
     }
