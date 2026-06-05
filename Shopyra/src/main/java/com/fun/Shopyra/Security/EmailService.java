@@ -137,7 +137,7 @@ public class EmailService {
                   <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">%d</td>
                   <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">INR %.2f</td>
                 </tr>
-                """.formatted(item.getProduct().getName(), item.getQuantity(), item.getPrice().doubleValue()))
+                """.formatted(item.getProduct() != null ? item.getProduct().getName() : "Deleted Product", item.getQuantity(), item.getPrice().doubleValue()))
         );
         return """
             <html><body style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">

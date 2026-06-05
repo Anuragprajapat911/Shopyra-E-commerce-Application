@@ -134,7 +134,9 @@ public class OrderService {
         // Restore stock
         order.getOrderItems().forEach(item -> {
             Product product = item.getProduct();
-            product.setStock(product.getStock() + item.getQuantity());
+            if (product != null) {
+                product.setStock(product.getStock() + item.getQuantity());
+            }
         });
 
         order.setStatus(Order.OrderStatus.CANCELLED);
@@ -183,8 +185,14 @@ public class OrderService {
         dto.setPaid(order.isPaid());
         dto.setCreatedAt(order.getCreatedAt());
         dto.setUpdatedAt(order.getUpdatedAt());
-        dto.setUser(modelMapper.map(order.getUser(),
-                UserDto.UserResponse.class));
+        if (order.getUser() != null) {
+            dto.setUser(modelMapper.map(order.getUser(), UserDto.UserResponse.class));
+        } else {
+            UserDto.UserResponse userResponse = new UserDto.UserResponse();
+            userResponse.setName("Deleted User");
+            userResponse.setEmail("deleted@example.com");
+            dto.setUser(userResponse);
+        }
 
         if (order.getOrderItems() != null) {
             dto.setOrderItems(order.getOrderItems().stream().map(item -> {
@@ -192,8 +200,16 @@ public class OrderService {
                 itemDto.setId(item.getId());
                 itemDto.setQuantity(item.getQuantity());
                 itemDto.setPrice(item.getPrice());
-                itemDto.setProduct(modelMapper.map(item.getProduct(),
-                        ProductDto.ProductResponse.class));
+                if (item.getProduct() != null) {
+                    itemDto.setProduct(modelMapper.map(item.getProduct(), ProductDto.ProductResponse.class));
+                } else {
+                    ProductDto.ProductResponse productResponse = new ProductDto.ProductResponse();
+                    productResponse.setName("Deleted Product");
+                    productResponse.setSku("DELETED");
+                    productResponse.setPrice(item.getPrice());
+                    productResponse.setImageUrl("");
+                    itemDto.setProduct(productResponse);
+                }
                 return itemDto;
             }).collect(Collectors.toList()));
         }
