@@ -42,6 +42,12 @@ public class User implements UserDetails {
     @Column(name = "email_verified")
     private boolean emailVerified = false;
 
+    @Column(name = "verification_otp")
+    private String verificationOtp;
+
+    @Column(name = "verification_otp_expires_at")
+    private LocalDateTime verificationOtpExpiresAt;
+
     @Column(name = "password_reset_token")
     private String passwordResetToken;
 

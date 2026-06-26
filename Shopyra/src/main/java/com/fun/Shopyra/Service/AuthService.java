@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.Random;
+import com.fun.Shopyra.Exception.ResourceNotFoundException;
 
 @Service
 @RequiredArgsConstructor
@@ -37,9 +39,7 @@ public class AuthService {
 
     public AuthDto.AuthResponse register(AuthDto.RegisterRequest request) {
         User user = userService.registerUser(request);
-        String accessToken = jwtUtil.generateToken(user);
-        String refreshToken = jwtUtil.generateRefreshToken(user);
-        return new AuthDto.AuthResponse(accessToken, refreshToken, userService.toDto(user));
+        return new AuthDto.AuthResponse(null, null, userService.toDto(user));
     }
 
     public AuthDto.AuthResponse login(AuthDto.LoginRequest request) {
@@ -47,6 +47,9 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
         User user = userService.getUserByEmail(request.getEmail());
+        if (!user.isEmailVerified()) {
+            throw new BadRequestException("Please verify your email address before signing in");
+        }
         String accessToken = jwtUtil.generateToken(user);
         String refreshToken = jwtUtil.generateRefreshToken(user);
         return new AuthDto.AuthResponse(accessToken, refreshToken, userService.toDto(user));
@@ -96,5 +99,55 @@ public class AuthService {
         user.setPasswordResetToken(null);
         user.setPasswordResetExpiresAt(null);
         userRepository.save(user);
+    }
+
+    @Transactional
+    public AuthDto.AuthResponse verifyEmail(AuthDto.VerifyEmailRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + request.getEmail()));
+
+        if (user.isEmailVerified()) {
+            throw new BadRequestException("Email is already verified");
+        }
+
+        if (user.getVerificationOtp() == null || !user.getVerificationOtp().equals(request.getOtp())) {
+            throw new BadRequestException("Invalid verification code");
+        }
+
+        if (user.getVerificationOtpExpiresAt() == null || user.getVerificationOtpExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new BadRequestException("Verification code has expired");
+        }
+
+        user.setEmailVerified(true);
+        user.setVerificationOtp(null);
+        user.setVerificationOtpExpiresAt(null);
+        userRepository.save(user);
+
+        String accessToken = jwtUtil.generateToken(user);
+        String refreshToken = jwtUtil.generateRefreshToken(user);
+        return new AuthDto.AuthResponse(accessToken, refreshToken, userService.toDto(user));
+    }
+
+    @Transactional
+    public void resendVerification(AuthDto.ResendVerificationRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + request.getEmail()));
+
+        if (user.isEmailVerified()) {
+            throw new BadRequestException("Email already verified");
+        }
+
+        String newOtp = generateOtp();
+        user.setVerificationOtp(newOtp);
+        user.setVerificationOtpExpiresAt(LocalDateTime.now().plusMinutes(15));
+        userRepository.save(user);
+
+        emailService.sendVerificationOtpEmail(user, newOtp);
+    }
+
+    private String generateOtp() {
+        Random random = new Random();
+        int otp = 100000 + random.nextInt(900000);
+        return String.valueOf(otp);
     }
 }

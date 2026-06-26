@@ -25,6 +25,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.Random;
+
 @Service
 @RequiredArgsConstructor
 @Primary
@@ -54,6 +57,8 @@ public class UserService implements UserDetailsService {
             throw new DuplicateResourceException("Email already registered: " + request.getEmail());
         }
 
+        String otp = generateOtp();
+
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
@@ -63,11 +68,19 @@ public class UserService implements UserDetailsService {
                 .role(User.Role.ROLE_USER)
                 .enabled(true)
                 .emailVerified(false)
+                .verificationOtp(otp)
+                .verificationOtpExpiresAt(LocalDateTime.now().plusMinutes(15))
                 .build();
 
         User saved = userRepository.save(user);
-        emailService.sendWelcomeEmail(saved);
+        emailService.sendVerificationOtpEmail(saved, otp);
         return saved;
+    }
+
+    private String generateOtp() {
+        Random random = new Random();
+        int otp = 100000 + random.nextInt(900000);
+        return String.valueOf(otp);
     }
 
     public User getUserById(Long id) {

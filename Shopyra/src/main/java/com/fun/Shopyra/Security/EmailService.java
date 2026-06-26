@@ -213,11 +213,38 @@ public class EmailService {
                 <div style="margin: 16px 0; font-size: 18px; font-weight: bold; letter-spacing: 1px; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px;">
                   %s
                 </div>
-                <p style="margin-top: 20px; color: #888; font-size: 12px;">
-                  If you did not request this, please ignore this email.
-                </p>
+                <p>If you did not request this, please ignore this email.</p>
               </div>
             </body></html>
             """.formatted(user.getName(), resetToken);
+    }
+
+    @Async
+    public void sendVerificationOtpEmail(User user, String otp) {
+        String subject = "Verify Your Email Address";
+        String body = buildVerificationOtpHtml(user, otp);
+        sendHtmlEmail(user.getEmail(), subject, body);
+    }
+
+    private String buildVerificationOtpHtml(User user, String otp) {
+        return """
+            <html><body style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px;">
+              <div style="background: #4F46E5; padding: 20px; border-radius: 8px 8px 0 0;">
+                <h1 style="color: white; margin: 0;">Verify Your Email Address</h1>
+              </div>
+              <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 8px 8px;">
+                <p>Hi <strong>%s</strong>,</p>
+                <p>Thank you for registering. Use the following 6-digit verification code to complete your registration:</p>
+                <div style="margin: 20px 0; font-size: 24px; font-weight: bold; letter-spacing: 4px; text-align: center; background: #fff; border: 1px dashed #4F46E5; border-radius: 6px; padding: 16px; color: #4F46E5;">
+                  %s
+                </div>
+                <p>This code will expire in 15 minutes.</p>
+                <p style="margin-top: 20px; color: #888; font-size: 12px;">
+                  If you did not create an account with us, please ignore this email.
+                </p>
+                <p style="margin-top: 30px; color: #666;">The YourApp Team</p>
+              </div>
+            </body></html>
+            """.formatted(user.getName(), otp);
     }
 }

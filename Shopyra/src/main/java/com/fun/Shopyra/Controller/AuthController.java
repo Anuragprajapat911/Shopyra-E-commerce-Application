@@ -58,4 +58,18 @@ public class AuthController {
         authService.resetPassword(request);
         return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully", null));
     }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<AuthDto.AuthResponse>> verifyEmail(
+            @Valid @RequestBody AuthDto.VerifyEmailRequest request) {
+        AuthDto.AuthResponse response = authService.verifyEmail(request);
+        return ResponseEntity.ok(ApiResponse.success("Email verified successfully", response));
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<ApiResponse<Void>> resendVerification(
+            @Valid @RequestBody AuthDto.ResendVerificationRequest request) {
+        authService.resendVerification(request);
+        return ResponseEntity.ok(ApiResponse.success("Verification code resent successfully", null));
+    }
 }
